@@ -120,5 +120,26 @@ blood_donation_pgdata volume → keeps data even if container stops
     ```
 - Spring Boot automatically injects the DonorRepository instance when it creates DonorService. Dependency Injection (DI) is a design pattern that allows a class to receive its dependencies from an external source rather than creating them itself. This promotes loose coupling and easier testing.
 
-## 
+## Layer 4 - Controller + DTOs
+- refer [DonorCreateRequest](src/main/java/com/prajith/blooddonation/donor/dto/DonorCreateRequest.java) to understand dto. 
+- how HTTP requests from clients turn into service calls
+- DTO - shapes of the JSON we accept/return
+  - We don’t expose our entity directly to the outside world
+- Postman / client → HTTP request → DonorController → DonorService → DonorRepository → PostgreSQL
+- DTO: 
+  - DonorCreateRequest = what the JSON request to create a donor looks like
+    - @Data (Lombok) → generates getters/setters/toString/etc.
+    - Validation annotations (@NotBlank, @Email) integrate with Spring, later when we use @Valid in the controller, Spring will reject bad requests automatically with 400 Bad Request. 
+    - This class doesn’t know about the database — it’s “what JSON looks like”.
+  - DonorResponse = what the JSON response for a donor looks like
+    - We use immutable DTO here (@Value) so response objects can’t be mutated accidentally.
+    - @Builder is convenient when converting from DonorEntity to DonorResponse.
+- DonorController (HTTP API)
+  - @RestController → Spring knows this class handles HTTP requests and returns JSON responses.
+  - @RequestMapping("/api/donors") → all endpoints in this controller start with /api/donors
+  - @PostMapping → handles POST requests to /api/donors
+  - @GetMapping → handles GET requests to /api/donors
+  - @RequestBody → Spring converts incoming JSON to DonorCreateRequest object
+  - @Valid → triggers validation based on annotations in DonorCreateRequest
+
 
