@@ -81,7 +81,22 @@ blood_donation_pgdata volume → keeps data even if container stops
 - Now when we do `./gradlew bootRun`, Hibernate will create the donors table in the Postgres DB if it doesn't already exist.
   - ![img.png](img.png)
 
-
+## Layer 2 – Repository (data access to donors table)
+- refer [DonorRepository](src/main/java/com/prajith/blooddonation/donor/DonorRepository.java)
+- DonorEntity = What the data looks like (columns & structure), and DonorRepository = How we talk to the database about donors.
+  - The repository is an interface that hides raw SQL.
+- Spring Data JPA generates the implementation for us at runtime.
+- `extends JpaRepository<DonorEntity, Long>` gives us built in methods like save(), findById(), findAll(), deleteById() etc.
+- Now when we do `./gradlew bootRun`,  we can see ` 1 JPA repository interface.` in the console logs, meaning Spring Data JPA has created the implementation for DonorRepository.
+- Spring Data parses the method names like this: 
+  - `List<DonorEntity> findByBloodType(String bloodType);` → generates SQL like `SELECT * FROM donors WHERE blood_type = ?`
+  - `List<DonorEntity> findByCityAndBloodType(String city, String bloodType);` → generates SQL like `SELECT * FROM donors WHERE city = ? AND blood_type = ?`
+- If needed, you can still write custom queries with @Query: 
+  - ```java
+    @Query("SELECT d FROM DonorEntity d WHERE d.lastDonationDate < :date")
+    List<DonorEntity> findInactiveDonors(@Param("date") LocalDate date);
+    ```
+    
 
 
 
