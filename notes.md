@@ -142,4 +142,42 @@ blood_donation_pgdata volume → keeps data even if container stops
   - @RequestBody → Spring converts incoming JSON to DonorCreateRequest object
   - @Valid → triggers validation based on annotations in DonorCreateRequest
 
-
+## Layer 5: Testing the API with Postman
+- Because you added Spring Security, Spring protects all endpoints by default. It does this by requiring authentication for every request.
+- Internally spring security adds a filter that intercepts all incoming requests and checks for valid authentication credentials by default.
+- We create a temporary file in config [SecurityConfig](src/main/java/com/prajith/blooddonation/config/SecurityConfig.java)
+  - This file disables security for now so we can focus on building the API without worrying about authentication.
+- results: 
+  - POST /api/donors
+    - ![img_1.png](img_1.png)
+    - Postman sent JSON → DonorCreateRequest
+    - Validation ran (@Valid + @NotBlank, @Email)
+      - if something missing → Spring would return 400.
+      - ![img_2.png](img_2.png)
+    - Controller converted DTO → DonorEntity.
+    - donorService.registerDonor():
+      - normalized bloodType/city
+      - called donorRepository.save(entity).
+    - Hibernate generated SQL like:
+      - `insert into donors (name, blood_type, email, phone, city) values (...);`
+    - Postgres stored row; returned generated id
+    - Controller converted DonorEntity → DonorResponse and returned 201.
+- GET /api/donors
+  - ![img_3.png](img_3.png)
+  - Controller calls donorService.getDonors(null, null)
+  - Service calls donorRepository.findAll()
+  - Hibernate runs SELECT * FROM donors;
+  - Controller maps List<DonorEntity> → List<DonorResponse>
+- GET /api/donors with filters
+  - During testing, learned that blood types with + must be URL-encoded as %2B in query parameters (e.g., O%2B). Otherwise Spring decodes + as a space, so the filter query doesn’t match DB values.
+  - ![img_5.png](img_5.png)
+  - ![img_6.png](img_6.png)
+- Verifying in Postgres
+  - we can connect to the Postgres container and run SQL queries directly to verify data.
+  - ```bash
+    docker exec -it blood-donation-postgres psql -U blood_user -d blood_donation
+    ```
+  - Then run SQL commands like:
+    - `SELECT * FROM donors;`
+    - `DELETE FROM donors WHERE id = 1;`
+  - ![img_4.png](img_4.png)
