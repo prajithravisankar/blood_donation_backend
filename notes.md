@@ -68,4 +68,20 @@ blood_donation_pgdata volume → keeps data even if container stops
 
 ---
 
+# vertical slice 1: Donor Registration + Listing
+
+
+## Layer 1: Domain + DB mapping
+- I want to make our application know what a Donor is and be able to store Donors in the database.
+- right now springboot and hibernate are running, and they are connected to our Postgres database in docker.
+- When we create a Donor entity, and annotate with JPA (JPA means Java Persistence API, which is a standard for mapping Java objects to database tables), Hibernate will automatically create the corresponding table in the database for us.)
+- In [application.properties](src/main/resources/application.properties), we have `spring.jpa.hibernate.ddl-auto=update`, which tells Hibernate to automatically update the database schema based on our entity classes.
+  - Hibernate will look at DonorEntity and auto-create or auto-update the donors table in the DB.
+- Refer [DonorEntity.java](src/main/java/com/prajith/blooddonation/donor/DonorEntity.java) to understand how Entinty and Database creation are related using annotations.
+- Now when we do `./gradlew bootRun`, Hibernate will create the donors table in the Postgres DB if it doesn't already exist.
+  - ![img.png](img.png)
+
+
+
+
 
