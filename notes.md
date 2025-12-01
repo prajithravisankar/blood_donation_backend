@@ -97,6 +97,28 @@ blood_donation_pgdata volume → keeps data even if container stops
     List<DonorEntity> findInactiveDonors(@Param("date") LocalDate date);
     ```
     
+## Layer 3 - Service (business logic for donors)
+- refer [DonorService.java](src/main/java/com/prajith/blooddonation/donor/DonorService.java)
+- here we take care of this: Given a request to register/list donors, what should actually happen according to our rules?
+- This service layer sits between the controller (which handles HTTP requests) and the repository (which talks to the DB).
+- Contains business logic, not HTTP stuff and not SQL stuff
+- Controller parses JSON → turns it into some Java object (DTO or DonorEntity)
+- Service: 
+  - validates / enforces rules (e.g., required fields, maybe uniqueness)
+  - calls DonorRepository to save/query data
+- Repository talks to PostgreSQL
+- Service returns the result back to Controller
+- Controller returns JSON to the client (Postman/frontend)
+- Service does not know how DB works; it just trusts the repository.
+- Repository does not know about HTTP; it just trusts the service.
+- This separation keeps our code clean and maintainable.
+- Lombok generates a constructor like: 
+  - ```java
+    public DonorService(DonorRepository donorRepository) {
+        this.donorRepository = donorRepository;
+    }
+    ```
+- Spring Boot automatically injects the DonorRepository instance when it creates DonorService. Dependency Injection (DI) is a design pattern that allows a class to receive its dependencies from an external source rather than creating them itself. This promotes loose coupling and easier testing.
 
-
+## 
 
